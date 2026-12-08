@@ -187,7 +187,7 @@ button,.chip,.tab{-webkit-user-select:none;user-select:none;touch-action:manipul
 <script>
 'use strict';
 /* Lietotnes iestatījumi */
-const APP = {"svc": "darz", "mode": "interval", "name": "Dārzniecība", "acc": "mint", "unit": "m²", "qtyL": "Platība, m²", "qtyPh": "Piem. 800", "doneL": "Izdarīts", "doneBtn": "Izdarīts", "lower": "dārzniecība", "weather": ["rain"], "wxL": "lietus", "maxInt": 120, "notice": false, "veidiObj": true, "actL": "Kopt šo objektu", "notePh": "Piem. rozes pie ieejas negriezt", "objHelp": "Grafikā nonāk objekti ar m² > 0. Izvēlieties darbus, platību un intervālu — datumus grafiks izliks pats.", "whys": ["Lietus", "Nav piekļuves", "Tehnika", "Nepaspēju"]};
+const APP = {"svc": "darz", "mode": "interval", "name": "Dārzniecība", "acc": "mint", "unit": "m²", "qtyL": "Platība, m²", "qtyPh": "Piem. 800", "doneL": "Izdarīts", "doneBtn": "Izdarīts", "lower": "dārzniecība", "weather": ["rain"], "wxL": "lietus", "maxInt": 120, "notice": false, "veidiObj": true, "actL": "Kopt šo objektu", "notePh": "Piem. rozes pie ieejas negriezt", "objHelp": "Šeit redzami objekti, kuriem Mājas lietā ir vismaz viena zona; grafikā nonāk tie ar m² > 0. Izvēlieties darbus un platību — datumus grafiks izliks pats. Zonas un intervālu labo Mājas lietā.", "whys": ["Lietus", "Nav piekļuves", "Tehnika", "Nepaspēju"]};
 const API = 'https://vaitkevix.cloud/sh/api/' + APP.svc, IMG = 'https://vaitkevix.cloud/sh/api/img?sz=w400&id=';
 const SNOW = APP.mode === 'snow', PINK = 'shd_pin';
 const $ = (id) => document.getElementById(id);
@@ -694,15 +694,12 @@ const REPORT = (rows) => { const ch = rows.reduce((a, r) => a + (+r.iz.cilveki |
   const mt = Object.keys(M).map(k => k.split('|')[0] + ' ' + M[k].toLocaleString('lv-LV') + ' ' + k.split('|')[1]).join(', ');
   return rows.length + ' objekti · ' + ch.toLocaleString('lv-LV') + ' cilvēkstundas' + (mt ? ' · ' + mt : ''); };
 /* F-darz(2): zonas un augi objektā (zona, augi, laistīšana, piezīmes) */
-const zonasHtml = (od) => (od.zonas || []).length ? `<div class="card f"><span class="lb" style="margin:0 0 6px">Zonas un augi</span>${od.zonas.map(z => `<div class="zn"><b>${esc(z.zona || '—')}</b>${z.augi ? `<span>${esc(z.augi)}</span>` : ''}${z.laist || z.piez ? `<small>${z.laist ? '💧 ' + esc(z.laist) : ''}${z.laist && z.piez ? ' · ' : ''}${esc(z.piez || '')}</small>` : ''}</div>`).join('')}</div>` : '';
-const zRow = (z, i) => `<div class="zr card" data-z="${i}"><div class="row2"><div class="f"><label for="zZ${i}">Zona</label><input id="zZ${i}" data-k="zona" maxlength="60" value="${esc(z.zona || '')}" placeholder="Piem. dobe pie ieejas"></div><div class="f"><label for="zL${i}">Laistīšana</label><input id="zL${i}" data-k="laist" maxlength="60" value="${esc(z.laist || '')}" placeholder="Piem. 2× nedēļā"></div></div>
-  <div class="f"><label for="zA${i}">Augi</label><input id="zA${i}" data-k="augi" maxlength="300" value="${esc(z.augi || '')}" placeholder="Piem. tūjas 12 gab., rozes"></div><div class="f"><label for="zP${i}">Piezīmes</label><input id="zP${i}" data-k="piez" maxlength="300" value="${esc(z.piez || '')}"></div>
-  <button type="button" class="pill" data-zrm="${i}">Noņemt zonu</button></div>`;
-const OBJX = { fields: (o) => { const Z = (J(o.dati).zonas || []); return `<div class="f"><span class="lb">Zonas un augi</span><div id="zL">${Z.map(zRow).join('')}</div><button type="button" class="pill" id="zAdd">+ Zona</button></div>`; },
-  bind: (s) => { const box = s.querySelector('#zL'), rd = () => [...box.querySelectorAll('.zr')].map(r => { const z = {}; r.querySelectorAll('[data-k]').forEach(i => z[i.dataset.k] = i.value.trim()); return z; });
-    s.querySelector('#zAdd').onclick = () => { const Z = rd(); Z.push({}); box.innerHTML = Z.map(zRow).join(''); const f = box.querySelector('.zr:last-child input'); if (f) f.focus(); };
-    box.onclick = (e) => { const b = e.target.closest('[data-zrm]'); if (!b) return; const Z = rd(); Z.splice(+b.dataset.zrm, 1); box.innerHTML = Z.map(zRow).join(''); }; },
-  read: (s, o) => Object.assign({}, J(o.dati), { zonas: [...s.querySelectorAll('#zL .zr')].map(r => { const z = {}; r.querySelectorAll('[data-k]').forEach(i => z[i.dataset.k] = i.value.trim()); return z; }).filter(z => z.zona || z.augi) }) };
+const zonasHtml = (od) => (od.zonas || []).length ? `<div class="card f"><span class="lb" style="margin:0 0 6px">Zonas un augi</span>${od.zonas.map(z => `<div class="zn"><b>${esc(z.zona || '—')}</b>${z.augi ? `<span>${esc(z.augi)}</span>` : ''}${z.laist || z.piez ? `<small>${z.laist ? 'Laistīšana: ' + esc(z.laist) : ''}${z.laist && z.piez ? ' · ' : ''}${esc(z.piez || '')}</small>` : ''}</div>`).join('')}</div>` : '';
+/* Zonas, augi un intervāls tiek laboti tikai Mājas lietā (Objekts → Pakalpojumi); šeit tikai lasāmi */
+const ML_LINK = '<a href="/sh/#ml" target="_top" style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:800;color:var(--ink);text-decoration:underline">Labot Mājas lietā</a>';
+const OBJX = { fields: (o) => { const Z = (J(o.dati).zonas || []); return `<div class="f"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px"><span class="lb" style="margin:0">Zonas un augi</span>${ML_LINK}</div>${Z.length ? Z.map(z => `<div class="zn"><b>${esc(z.zona || '—')}</b>${z.augi ? `<span>${esc(z.augi)}</span>` : ''}${z.laist || z.piez ? `<small>${z.laist ? 'Laistīšana: ' + esc(z.laist) : ''}${z.laist && z.piez ? ' · ' : ''}${esc(z.piez || '')}</small>` : ''}</div>`).join('') : '<span style="font-weight:700;color:var(--ink3)">Nav zonu</span>'}</div>`; },
+  bind: () => {},
+  read: (s, o) => J(o.dati) };
 /* F-darz(1): sezonas kalendārs pa darbu veidiem — kuros mēnešos katrs darbs (grafiks plāno tikai tad) */
 const MEN = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], MENL = ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'];
 const inMon = (v, d) => { const M = (S.D.cfg.men || {})[v]; return !M || M.indexOf(+d.slice(5, 7)) !== -1; };
@@ -809,7 +806,7 @@ function editObj(o) {
   const s = sheet(`<div class="hd"><h3>${esc(o.adrese)}</h3>${X}</div>
     ${SNOW ? `<div class="f"><label for="eSeq">Secība maršrutā (1 = pirmais)</label><input id="eSeq" type="number" min="0" max="9999" inputmode="numeric" value="${o.seq || ''}" placeholder="Piem. 3"></div>`
       : `<div class="row2"><div class="f"><label for="eQ">${esc(APP.qtyL)}</label><input id="eQ" type="number" min="0" step="1" inputmode="numeric" value="${o.qty || ''}" placeholder="${esc(APP.qtyPh)}"></div>
-      <div class="f"><label for="eInt">Ik cik dienām</label><input id="eInt" type="number" min="1" max="${APP.maxInt}" inputmode="numeric" value="${intOf(o)}"></div></div>`}
+      <div class="f"><span class="lb">Ik cik dienām</span><div style="display:flex;align-items:center;gap:10px;min-height:44px"><b>${intOf(o)}</b>${ML_LINK}</div></div></div>`}
     ${crewField(o.brigade)}${veidiField(o.veidi)}${OBJX.fields(o)}
     <div class="f"><label for="eNote">Piezīme izpildītājam</label><input id="eNote" value="${esc(o.piezime || '')}" placeholder="${esc(APP.notePh)}"></div>
     <div class="checks f"><label><input type="checkbox" id="eAct" ${o.aktivs === 0 || (o.aktivs == null && SNOW) ? '' : 'checked'}> ${esc(APP.actL)}</label></div>
@@ -817,19 +814,19 @@ function editObj(o) {
   OBJX.bind(s);
   const ev = s.querySelector('#eV'); if (ev) ev.onclick = (e) => { const b = e.target.closest('[data-w]'); if (b) b.classList.toggle('on'); };
   s.querySelector('#eSave').onclick = async (e) => { busy(e.target, '…');
-    try { const r = await api('saveObj', { adrese: o.adrese, qty: SNOW ? 1 : +$('eQ').value || 0, intervals: SNOW ? 0 : +$('eInt').value || S.D.cfg.interval, seq: SNOW ? +$('eSeq').value || 0 : 0,
+    try { const r = await api('saveObj', { adrese: o.adrese, qty: SNOW ? 1 : +$('eQ').value || 0, intervals: SNOW ? 0 : o.intervals || 0, seq: SNOW ? +$('eSeq').value || 0 : 0,
         brigade: $('eBr').value.trim(), piezime: $('eNote').value.trim(), aktivs: $('eAct').checked, veidi: ev ? [...ev.querySelectorAll('.on')].map(b => b.dataset.w) : (o.veidi || ''), dati: OBJX.read(s, o) });
       closeSheet(); toast('Saglabāts' + (r.added ? ' · ieplānots ' + r.added : '')); await load(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
 }
 function editGroup(g) {
   const objs = S.D.objects.filter(o => g.adreses.indexOf(o.adrese) !== -1);
-  const s = sheet(`<div class="hd"><h3>Grupa: ${esc(g.name)}</h3>${X}</div><p style="font-weight:700;color:var(--ink2);margin:0 0 12px">${objs.length} objekti. ${SNOW ? 'Traktorists attieksies uz visiem.' : 'Intervāls attieksies uz visiem; ' + esc(APP.unit) + ' paliek katram savs (objekti bez tiem grafikā nenonāk).'}</p>
-    ${SNOW ? crewField('') : `<div class="f"><label for="gInt">Ik cik dienām</label><input id="gInt" type="number" min="1" max="${APP.maxInt}" value="${S.D.cfg.interval}"></div>`}
+  const s = sheet(`<div class="hd"><h3>Grupa: ${esc(g.name)}</h3>${X}</div><p style="font-weight:700;color:var(--ink2);margin:0 0 12px">${objs.length} objekti. ${SNOW ? 'Traktorists attieksies uz visiem.' : 'Intervālu un zonas labo Mājas lietā; ' + esc(APP.unit) + ' paliek katram savs.'}</p>
+    ${SNOW ? crewField('') : `<div class="f">${ML_LINK}</div>`}
     <div class="checks f"><label><input type="checkbox" id="gAct" checked> ${esc(APP.actL)} (visi grupas objekti)</label></div>
     <div class="acts" style="grid-template-columns:1fr"><button class="btn-dk" id="gSave">Saglabāt visiem</button></div>`);
   s.querySelector('#gSave').onclick = async (e) => { busy(e.target, '…');
-    try { const act = $('gAct').checked, it = SNOW ? 0 : +$('gInt').value || S.D.cfg.interval, br = SNOW ? $('eBr').value.trim() : null;
-      const r = await api('saveObj', { objs: objs.map((o, i) => ({ adrese: o.adrese, qty: SNOW ? 1 : o.qty || 0, intervals: it, seq: SNOW ? (o.seq || i + 1) : 0, brigade: br != null && br ? br : o.brigade || '', piezime: o.piezime || '', veidi: o.veidi || '', dati: J(o.dati), aktivs: act })) });
+    try { const act = $('gAct').checked, it = 0, br = SNOW ? $('eBr').value.trim() : null;
+      const r = await api('saveObj', { objs: objs.map((o, i) => ({ adrese: o.adrese, qty: SNOW ? 1 : o.qty || 0, intervals: SNOW ? it : o.intervals || 0, seq: SNOW ? (o.seq || i + 1) : 0, brigade: br != null && br ? br : o.brigade || '', piezime: o.piezime || '', veidi: o.veidi || '', dati: J(o.dati), aktivs: act })) });
       closeSheet(); toast('Saglabāts ' + objs.length + (r.added ? ' · ieplānoti ' + r.added : '')); await load(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
 }
 
